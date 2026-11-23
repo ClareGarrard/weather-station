@@ -96,6 +96,8 @@ def post_data():
     print(data)
     add_data(
         data["timestamp"],
+        data.get("sensor_uid"),
+        data.get("location"),
         data["temperature"],
         data["pressure"],
         data["humidity"],
