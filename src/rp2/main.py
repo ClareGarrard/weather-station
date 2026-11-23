@@ -12,6 +12,13 @@ SERVER_URL = "http://raspberrypi.local" + "/data"
 SEND_DATA_INTERVAL = 60 # seconds
 
 SENSOR_UID = "kitronic"
+# location of the sensor as an 8 bit integer:
+# bits 7-4: reserved for future use
+# bit 3: 0=debug 1=in-use
+# bit 2: 0=starboard 1=port (right-hand rule)
+# bit 1: 0=back 1=front
+# bit 0: 0=downstairs 1=upstairs
+LOCATION = int(0b00001010)  # in-use, starboard, front, downstairs
 
 with open('wifi_credentials') as f:
     WIFI_NAME, WIFI_PASSWORD = f.readlines()[:2]
@@ -93,6 +100,7 @@ def measure_data():
 
     data = {
         "sensor_uid": SENSOR_UID,
+        "location": LOCATION,
         "timestamp": iso_date + " " + time_string,
         "temperature": bme688.readTemperature(),
         "pressure": bme688.readPressure(),
