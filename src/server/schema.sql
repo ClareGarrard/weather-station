@@ -2,6 +2,7 @@ DROP TABLE IF EXISTS weather;
 
 CREATE TABLE weather (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
+  sensor_uid TEXT,
   timestamp TIMESTAMP NOT NULL, 
   temperature REAL NOT NULL,
   pressure INTEGER NOT NULL,
