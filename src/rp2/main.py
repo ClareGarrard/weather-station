@@ -11,6 +11,8 @@ from PicoAirQuality import KitronikBME688, KitronikOLED, KitronikRTC, KitronikZI
 SERVER_URL = "http://raspberrypi.local" + "/data"
 SEND_DATA_INTERVAL = 60 # seconds
 
+SENSOR_UID = "kitronic"
+
 with open('wifi_credentials') as f:
     WIFI_NAME, WIFI_PASSWORD = f.readlines()[:2]
 
@@ -90,6 +92,7 @@ def measure_data():
 
 
     data = {
+        "sensor_uid": SENSOR_UID,
         "timestamp": iso_date + " " + time_string,
         "temperature": bme688.readTemperature(),
         "pressure": bme688.readPressure(),
@@ -131,7 +134,16 @@ def queue_data(buffered_data, data):
 
     # Allowed keys: Kitronik data readings for database. 
     # Possibly modify later & expand allowed database schema.
-    allowed_keys = ["timestamp", "temperature", "pressure", "humidity", "air_quality", "e_co2", "co2"]
+    allowed_keys = [
+        "sensor_uid",
+        "timestamp",
+        "temperature",
+        "pressure",
+        "humidity",
+        "air_quality",
+        "e_co2",
+        "co2",
+    ]
     allowed_data = {key:data[key] for key in allowed_keys}
 
     buffered_data.append(allowed_data)
