@@ -19,8 +19,8 @@ weather_dict = {
 }
 
 
-def retrieve_data_extended(limit=1) -> Generator[dict[str, Any], None, None]:
-    for data in retrieve_data(limit=limit):
+def retrieve_data_extended(location, limit=1) -> Generator[dict[str, Any], None, None]:
+    for data in retrieve_data(location=location, limit=limit):
         relative_humidity = data["humidity"]
         temperature = data["temperature"]
         data["absolute_humidity"] = vapour.calc_absolute_humidity(relative_humidity, temperature)
@@ -43,19 +43,22 @@ def datetime_format(value, format="%Y-%m-%d %H:%M:%S"):
 
 @bp.route("/")
 def index():
-    latest_data = next(retrieve_data(limit=1))
+    location = request.args.get("location")
+    latest_data = next(retrieve_data(location=location))
     return render_template("weather/index.html", latest_data=latest_data)
 
 
 @bp.route("/legacy")
 def legacy():
-    latest_data = next(retrieve_data_extended(limit=1))
+    location = request.args.get("location")
+    latest_data = next(retrieve_data_extended(location=location))
     return render_template("weather/legacy.html", latest_data=latest_data)
 
 
 @bp.route("/visualise")
 def visualise():
-    latest_data = next(retrieve_data(limit=1))
+    location = request.args.get("location")
+    latest_data = next(retrieve_data(location=location))
     return render_template(
         "weather/visualise.html", easy_linegraph=easy_linegraph, latest_data=latest_data
     )
@@ -63,10 +66,11 @@ def visualise():
 
 @bp.route("/explore", methods=("GET",))
 def explore():
+    location = request.args.get("location")
     measurement_x = request.args.get("measurement_x", default="timestamp_unix_epoch")
     weather_component_y = request.args.get("weather_component_y", default="humidity")
     time_period = request.args.get("time_period", default=72)  # = 6hours (+- 12 readings/hr)
-    latest_data = next(retrieve_data(limit=1))
+    latest_data = next(retrieve_data(location=location))
     return render_template(
         "weather/explore.html",
         weather_graph_template=easy_linegraph(
@@ -110,8 +114,9 @@ def post_data():
 
 @bp.route("/api/data", methods=("GET",))
 def get_data():
+    location = request.args.get("location")
     # Get the JSON data from the SQL database
-    results = next(retrieve_data_extended())
+    results = next(retrieve_data_extended(location=location))
     results["pressure"] /= 100  # convert pressure to millibars
     return results
 
@@ -123,4 +128,5 @@ def display_graph():
 
 @bp.route("/graph/<weather_component>")
 def display_weather_data(weather_component):
-    return easy_linegraph(weather_component, weather_dict[weather_component], limit=288)
+    location = request.args.get("location")
+    return easy_linegraph(location, weather_component, weather_dict[weather_component], limit=288)

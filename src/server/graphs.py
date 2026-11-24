@@ -28,9 +28,9 @@ def default_graph():
     return f"<img src='data:image/png;base64,{data}'/>"
 
 
-def graph_data(limit): 
+def graph_data(location, limit=1): 
     """Retrieve data from database and returns as a df with time in unix epoch & ISO."""
-    results = retrieve_data(limit)
+    results = retrieve_data(location=location, limit=limit)
     results = [dict(row) for row in results]
     df = pd.DataFrame(results)
     df["timestamp_unix_epoch"] = pd.to_datetime(df["timestamp"], format="mixed").map(
@@ -39,9 +39,9 @@ def graph_data(limit):
     return df
 
 
-def easy_linegraph(weather_component_y, ylabel, measurement_x="timestamp_unix_epoch", xlabel="Time", limit=72): # 12 readings = ± 1hr if measured every 5 min 
+def easy_linegraph(location, weather_component_y, ylabel, measurement_x="timestamp_unix_epoch", xlabel="Time", limit=72): # 12 readings = ± 1hr if measured every 5 min 
     """Plot simple graph of weather component vs time."""
-    df = graph_data(limit)
+    df = graph_data(location, limit=limit)
     plt.style.use('./server/eclipse.mplstyle')
     fig = Figure()
     ax = fig.subplots()

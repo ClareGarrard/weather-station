@@ -45,11 +45,18 @@ def add_data(timestamp, sensor_uid, location, temperature, pressure, humidity, a
     db.commit()
 
 
-def retrieve_data(limit) -> Generator[dict[str, Any], None, None]:
+def retrieve_data(sensor_uid=None, location=None, limit=1) -> Generator[dict[str, Any], None, None]:
     db = get_db()
+    if sensor_uid is not None:
+        assert sensor_uid.isalnum(), "sensor-uid must be alpha-numerical"
+    sensor_filter = f"sensor_uid == '{sensor_uid}'" if sensor_uid is not None else None
+    location_filter = f"location == {int(location)}" if location is not None else None
+    filters = [sensor_filter, location_filter]
+    filter_clause = "WHERE " + " AND ".join(f for f in filters if f is not None)
     rows = db.execute(
         f"SELECT cast(timestamp as text) as timestamp, temperature, pressure, humidity, air_quality, eCO2, co2"
         f" FROM weather"
+        f" {filter_clause}"
         f" ORDER BY timestamp DESC"
         f" LIMIT {limit};"
     ).fetchall()
