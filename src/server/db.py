@@ -52,7 +52,9 @@ def retrieve_data(sensor_uid=None, location=None, limit=1) -> Generator[dict[str
     sensor_filter = f"sensor_uid == '{sensor_uid}'" if sensor_uid is not None else None
     location_filter = f"location == {int(location)}" if location is not None else None
     filters = [sensor_filter, location_filter]
-    filter_clause = "WHERE " + " AND ".join(f for f in filters if f is not None)
+    filter_clause = ""
+    if any(filters):
+        filter_clause = "WHERE " + " AND ".join(f for f in filters if f is not None)
     rows = db.execute(
         f"SELECT cast(timestamp as text) as timestamp, sensor_uid, location, temperature, pressure, humidity, air_quality, eCO2, co2"
         f" FROM weather"
