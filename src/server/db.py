@@ -54,7 +54,7 @@ def retrieve_data(sensor_uid=None, location=None, limit=1) -> Generator[dict[str
     filters = [sensor_filter, location_filter]
     filter_clause = "WHERE " + " AND ".join(f for f in filters if f is not None)
     rows = db.execute(
-        f"SELECT cast(timestamp as text) as timestamp, temperature, pressure, humidity, air_quality, eCO2, co2"
+        f"SELECT cast(timestamp as text) as timestamp, sensor_uid, location, temperature, pressure, humidity, air_quality, eCO2, co2"
         f" FROM weather"
         f" {filter_clause}"
         f" ORDER BY timestamp DESC"
