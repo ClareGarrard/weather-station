@@ -19,8 +19,8 @@ weather_dict = {
 }
 
 
-def retrieve_data_extended(location, limit=1) -> Generator[dict[str, Any], None, None]:
-    for data in retrieve_data(location=location, limit=limit):
+def retrieve_data_extended(sensor_uid, location, limit=1) -> Generator[dict[str, Any], None, None]:
+    for data in retrieve_data(sensor_uid=sensor_uid, location=location, limit=limit):
         relative_humidity = data["humidity"]
         temperature = data["temperature"]
         data["absolute_humidity"] = vapour.calc_absolute_humidity(relative_humidity, temperature)
@@ -43,22 +43,25 @@ def datetime_format(value, format="%Y-%m-%d %H:%M:%S"):
 
 @bp.route("/")
 def index():
+    sensor_uid = request.args.get("sensor_uid")
     location = request.args.get("location")
-    latest_data = next(retrieve_data(location=location))
+    latest_data = next(retrieve_data(sensor_uid=sensor_uid, location=location))
     return render_template("weather/index.html", latest_data=latest_data)
 
 
 @bp.route("/legacy")
 def legacy():
+    sensor_uid = request.args.get("sensor_uid")
     location = request.args.get("location")
-    latest_data = next(retrieve_data_extended(location=location))
+    latest_data = next(retrieve_data_extended(sensor_uid, location))
     return render_template("weather/legacy.html", latest_data=latest_data)
 
 
 @bp.route("/visualise")
 def visualise():
+    sensor_uid = request.args.get("sensor_uid")
     location = request.args.get("location")
-    latest_data = next(retrieve_data(location=location))
+    latest_data = next(retrieve_data(sensor_uid=sensor_uid, location=location))
     return render_template(
         "weather/visualise.html", easy_linegraph=easy_linegraph, latest_data=latest_data
     )
@@ -114,9 +117,10 @@ def post_data():
 
 @bp.route("/api/data", methods=("GET",))
 def get_data():
+    sensor_uid = request.args.get("sensor_uid")
     location = request.args.get("location")
     # Get the JSON data from the SQL database
-    results = next(retrieve_data_extended(location=location))
+    results = next(retrieve_data_extended(sensor_uid, location))
     results["pressure"] /= 100  # convert pressure to millibars
     return results
 
