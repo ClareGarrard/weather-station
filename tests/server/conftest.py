@@ -2,7 +2,22 @@ import pytest
 
 from src.server import create_app
 from src.server.db import close_db, init_db
-from tests.server.fixtures.data import data_with_fewest_fields, data_with_most_fields
+from tests.server.fixtures.data import (
+    downstairs_data,
+    known_uid_data,
+    least_data,
+    most_data,
+    sensor_uid,
+    timestamp,
+    upstairs_data,
+)
+from tests.server.fixtures.results import (
+    downstairs_result,
+    known_uid_result,
+    least_result,
+    most_result,
+    upstairs_result,
+)
 
 
 @pytest.fixture()
