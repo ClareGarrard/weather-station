@@ -143,8 +143,9 @@ def queue_data(buffered_data, data):
     # Allowed keys: Kitronik data readings for database. 
     # Possibly modify later & expand allowed database schema.
     allowed_keys = [
-        "sensor_uid",
         "timestamp",
+        "sensor_uid",
+        "location",
         "temperature",
         "pressure",
         "humidity",
