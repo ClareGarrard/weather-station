@@ -1,4 +1,5 @@
 import sqlite3
+from typing import Any, Generator
 
 import click
 from flask import current_app, g
@@ -33,25 +34,42 @@ def close_db(e=None):
         db.close()
 
 
-def add_data(timestamp, temperature, pressure, humidity, air_quality, eCO2):
+def add_data(timestamp, sensor_uid, location, temperature, pressure, humidity, air_quality, e_co2, co2):
     """Add data to database."""
     db = get_db()
     db.execute(
-        "INSERT INTO weather (timestamp, temperature, pressure, humidity, air_quality, eCO2)"
-        " VALUES (?, ?, ?, ?, ?, ?);",
-        (timestamp, temperature, pressure, humidity, air_quality, eCO2),
+        "INSERT INTO weather (timestamp, sensor_uid, location, temperature, pressure, humidity, air_quality, eCO2, co2)"
+        " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?);",
+        (timestamp, sensor_uid, location, temperature, pressure, humidity, air_quality, e_co2, co2),
     )
     db.commit()
 
 
-def retrieve_data(limit): 
+def retrieve_data(sensor_uid=None, location=None, limit=1) -> Generator[dict[str, Any], None, None]:
     db = get_db()
-    return db.execute(
-        f"SELECT cast(timestamp as text) as timestamp, temperature, pressure, humidity, air_quality, eCO2"
+    if sensor_uid is not None:
+        assert sensor_uid.isalnum(), "sensor-uid must be alpha-numerical"
+    sensor_filter = f"sensor_uid == '{sensor_uid}'" if sensor_uid is not None else None
+    location_filter = f"location == {int(location)}" if location is not None else None
+    filters = [sensor_filter, location_filter]
+    filter_clause = ""
+    if any(filters):
+        filter_clause = "WHERE " + " AND ".join(f for f in filters if f is not None)
+    rows = db.execute(
+        f"SELECT cast(timestamp as text) as timestamp, sensor_uid, location, temperature, pressure, humidity, air_quality, eCO2, co2"
         f" FROM weather"
+        f" {filter_clause}"
         f" ORDER BY timestamp DESC"
         f" LIMIT {limit};"
     ).fetchall()
+
+    # convert timestamp to ISO format
+    for row in rows:
+        record = dict(row)
+        record["timestamp"] = record["timestamp"].replace("/", "-")
+
+        # return a generator of row dictionaries
+        yield record
 
 
 @click.command("init-db")

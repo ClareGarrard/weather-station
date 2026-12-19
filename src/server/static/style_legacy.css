@@ -1,0 +1,86 @@
+body {
+  display: flex;
+  flex-direction: column;
+
+  height: 100vh;
+  margin: 0 0.5rem;
+
+  background-color: #212529;
+  color: #ffffff;
+
+  font-family: system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue","Noto Sans","Liberation Sans",Arial,sans-serif;
+  font-size: 1rem;
+  font-weight: 400;
+}
+
+header {
+  text-align: center;
+}
+
+main {
+  flex-grow: 1;
+}
+
+footer {
+  color: #93999e;
+  text-align: center;
+}
+
+section {
+  width: 80%;
+
+  margin: 0 auto;
+  padding: 2em;
+
+  text-align: center;
+
+  border: solid 1px #ffffff;
+  border-width: 1px 0;
+}
+
+h1 {
+  margin: 0;
+  margin-top: 0.5em;
+  margin-bottom: 1em;
+
+  font-size: 2.5rem;
+  font-weight: 500;
+}
+
+a, a:visited {
+  color: #7a94a9;
+}
+
+a:hover, a:focus {
+  color: #7783b4;
+}
+
+.feature {
+  display: inline-block;
+  width: 32%;
+
+  padding-top: 1.5rem;
+
+  vertical-align: top;
+}
+
+.feature-icon {
+  font-size: 1.5rem;
+}
+
+.feature-description {
+  font-size: 1.2rem;
+  font-weight: 300;
+}
+
+.feature-value {
+  font-size: 3.5rem;
+  font-weight: 500;
+
+  margin-top: 0;
+  margin-bottom: 0.5rem;
+}
+
+.countdown {
+  color: #b2b6ba;
+}

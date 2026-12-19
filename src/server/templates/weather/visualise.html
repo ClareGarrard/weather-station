@@ -15,7 +15,7 @@
   
         <div class="row row-cols-1 row-cols-sm-2 row-cols-md-5 g-3">
           <div class="col">
-            <div class="card shadow-sm">
+            <div class="card shadow-sm" data-bs-theme="dark">
               {{easy_linegraph('humidity', 'Humidity %') | safe}}
               <div class="card-body">
                 <p class="card-text"> Humidity </p>
@@ -24,7 +24,9 @@
                     <a class="btn btn-primary" href="graph/humidity" role="button"
                     title="Graph the last day's worth of data"
                     >View</a>
-                    <a class="btn btn-outline-secondary" href="#" role="button">Explore</a>
+                    <a class="btn btn-outline-secondary" 
+                    href="explore?measurement_x=timestamp_unix_epoch&weather_component_y=humidity&time_period=72" 
+                    role="button">Explore</a>
                   </div>
                 </div>
               </div>
@@ -33,7 +35,7 @@
 
 
           <div class="col">
-            <div class="card shadow-sm">
+            <div class="card shadow-sm" data-bs-theme="dark">
               <!-- <img class="figure-img img-fluid rounded" alt="I am a graph" >  -->
               {{easy_linegraph('temperature', 'Temperature C') | safe}}
               <div class="card-body">
@@ -43,7 +45,9 @@
                     <a class="btn btn-primary" href="graph/temperature" role="button"
                     title="Graph the last day's worth of data"
                     >View</a>
-                    <a class="btn btn-outline-secondary" href="#" role="button">Explore</a>
+                    <a class="btn btn-outline-secondary" 
+                    href="explore?measurement_x=timestamp_unix_epoch&weather_component_y=temperature&time_period=72" 
+                    role="button">Explore</a>
                   </div>
                 </div>
               </div>
@@ -52,7 +56,7 @@
 
 
           <div class="col">
-            <div class="card shadow-sm">
+            <div class="card shadow-sm" data-bs-theme="dark">
               {{easy_linegraph('pressure', 'Pressure Pa') | safe}}  
               <div class="card-body">
                 <p class="card-text">Pressure</p>
@@ -61,7 +65,9 @@
                     <a class="btn btn-primary" href="graph/pressure" role="button"
                     title="Graph the last day's worth of data"
                     >View</a>
-                    <a class="btn btn-outline-secondary" href="#" role="button">Explore</a>
+                    <a class="btn btn-outline-secondary" 
+                    href="explore?measurement_x=timestamp_unix_epoch&weather_component_y=pressure&time_period=72" 
+                    role="button">Explore</a>
                   </div>
                 </div>
               </div>
@@ -69,7 +75,7 @@
           </div>
   
           <div class="col">
-            <div class="card shadow-sm">
+            <div class="card shadow-sm" data-bs-theme="dark">
               {{easy_linegraph('air_quality', 'IAQ') | safe}}  
               <div class="card-body">
                 <p class="card-text">Air Quality</p>
@@ -78,7 +84,9 @@
                     <a class="btn btn-primary" href="graph/air_quality" role="button"
                     title="Graph the last day's worth of data"
                     >View</a>
-                    <a class="btn btn-outline-secondary" href="#" role="button">Explore</a>
+                    <a class="btn btn-outline-secondary" 
+                    href="explore?measurement_x=timestamp_unix_epoch&weather_component_y=air_quality&time_period=72" 
+                    role="button">Explore</a>
                   </div>
                 </div>
               </div>
@@ -87,7 +95,7 @@
 
 
           <div class="col">
-            <div class="card shadow-sm">
+            <div class="card shadow-sm" data-bs-theme="dark">
               {{easy_linegraph('eCO2', 'eCO2 ppm') | safe}}  
               <div class="card-body">
                 <p class="card-text">eCO2</p>
@@ -96,7 +104,9 @@
                     <a class="btn btn-primary" href="graph/eCO2" role="button"
                     title="Graph the last day's worth of data"
                     >View</a>
-                    <a class="btn btn-outline-secondary" href="#" role="button">Explore</a>
+                    <a class="btn btn-outline-secondary" 
+                    href="explore?measurement_x=timestamp_unix_epoch&weather_component_y=eCO2&time_period=72" 
+                    role="button">Explore</a>
                   </div>
                 </div>
               </div>

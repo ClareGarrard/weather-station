@@ -1,25 +1,26 @@
 # weather-station
-Home weather station with Raspberry Pi Pico &amp; Kitronik Air Quality Board
+Home weather station with Raspberry Pi Pico &amp; Kitronik Air Quality Board. 
 
-![Temperature](https://img.shields.io/badge/temperature-%C2%B0C-blue)
-![Pressure](https://img.shields.io/badge/pressure-Pa-green)
-![Humidity](https://img.shields.io/badge/humidity-％-yellow)
-![IAQ](https://img.shields.io/badge/IAQ-orange)
+Why? To monitor and record indoor readings that will facilitate modifications for greater comfort and allergen control. 
+
+![Humidity](https://img.shields.io/badge/humidity-％-blue)
+![Temperature](https://img.shields.io/badge/temperature-%C2%B0C-green)
+![Pressure](https://img.shields.io/badge/pressure-mBar-yellow)
+![IAQ](https://img.shields.io/badge/IAQ-/500-orange)
 ![eCO2](https://img.shields.io/badge/eCO2-ppm-teal)
 
-![Weather station home](Weather_station_home.png)
+![Weather station home page](Weather_station_home.png)
 
 # Setup
 
-In the orginal setup, the server is run from a Raspberry Pi, while development takes place on a laptop. They have slightly different needs for their environment setup and so are addressed separately here. 
- 
+In the original setup, the server is run from a Raspberry Pi, while development takes place on a laptop. They have slightly different needs for their environment setup and so are addressed separately here.  
 
-![Raspberry Pi](https://img.shields.io/badge/raspberry%20pi-A22846?logo=raspberrypi&logoColor=white&style=flat)
-![Python 3.11](https://img.shields.io/badge/Python-3.11-blue?logo=Python&logoColor=yellow&style=flat)
-![SQLite](https://img.shields.io/badge/sqlite-003B57?logo=sqlite&logoColor=white&style=flat)
-![Flask](https://img.shields.io/badge/-Flask-3eabbf?logo=Flask&logoColor=white&style=flat) 
-![Gunicorn](https://img.shields.io/badge/Gunicorn-499848?logo=Gunicorn&logoColor=white&style=flat)
-![Nginx](https://img.shields.io/badge/nginx-009639?logo=nginx&logoColor=white&style=flat)
+[![Raspberry Pi](https://img.shields.io/badge/raspberry%20pi-A22846?logo=raspberrypi&logoColor=white&style=flat)](https://www.raspberrypi.com/products/)
+[![Python 3.11](https://img.shields.io/badge/Python-3.11-blue?logo=Python&logoColor=yellow&style=flat)](https://docs.python.org/3.11/)
+[![SQLite](https://img.shields.io/badge/sqlite-003B57?logo=sqlite&logoColor=white&style=flat)](https://sqlite.org/index.html)
+[![Flask](https://img.shields.io/badge/-Flask-3eabbf?logo=Flask&logoColor=white&style=flat)](https://flask.palletsprojects.com/en/stable/) 
+[![Gunicorn](https://img.shields.io/badge/Gunicorn-499848?logo=Gunicorn&logoColor=white&style=flat)](https://gunicorn.org/)
+[![Nginx](https://img.shields.io/badge/nginx-009639?logo=nginx&logoColor=white&style=flat)](https://nginx.org/)
 
 
 
@@ -27,7 +28,7 @@ Overview:
 * [Environment setup on Mac/Linux computer](#environment-setup-on-maclinux-computer)
 * [Environment setup on Raspberry Pi](#environment-setup-on-raspberry-pi)
 * [SQLite Database](#sqlite-database)
-* [Raspberry Pi Pico W + Kitronik Air Quality Board](#raspberry-pi-pico-w--kitronik-air-quality-board)
+* [Sensors](#sensor-packages)
 * [Development Server](#development-server)
 * [Deploying to Production](#deploying-to-production)
 
@@ -35,6 +36,11 @@ Once it is set up and running, graphs will begin to generate on the Visualise pa
 
 ![Visualise page](Visualise_page.png)
 
+
+## Legacy dashboard
+For old devices, where the browser cannot be updated, a link is provided from the Home page to the legacy dashboard. This simpler dashboard uses pure CSS and Javascript with no frameworks, and is compatible with Firefox 5.3 (July 2011).
+
+![Legacy dashboard](Weather_station_legacy.png)
 
 ## Environment setup on Mac/Linux computer
 ### Pyenv
@@ -119,13 +125,18 @@ From this point see [Development Server](#development-server) or [Deploying to P
 
 ## Raspberry Pi Pico W + Kitronik Air Quality Board
 
-* Copy scripts from ```rp2``` onto Raspberry Pi Pico. 
-* Change constants at the top of the copy of ```main.py``` on the Pico:
-  ```
-  SERVER_URL = 'localhost'+'/data'
-  WIFI_NAME = 'Wifi_name'
-  WIFI_PASSWORD = 'Wifi_password'
-  ```
+* Kitronik Air Quality Board 
+* Raspberry Pi Pico WH 
+* Adafruit SCD40 photoacoustic CO2 sensor
+
+See the [appendix](#appendix) for additional detail on the hardware and sensors. 
+
+![Hardware: sensor setup with Kitronik board,  Raspberry Pi Pico WH, and Adafruit photoacoustic CO2 sensor](Sensors_and_pico.jpg)
+
+* Set up a ```wifi_credentials``` file in the `rp2` directory. Follow the structure of `example_wifi_credentials` - with the network name on the first line, and the password on the second line. 
+    * The `wifi_credentials` file is listed in the gitignore, so should not be committed by mistake if developing. 
+* The SERVER_URL in `main.py` uses the default hostname of the Raspberry Pi and matches that of server_name in the the nginx `weather.config`. 
+* Once updated, copy scripts from ```rp2``` onto Raspberry Pi Pico. 
 
 ## Pico + SHT41
 
@@ -167,6 +178,11 @@ flask --app server run --debug --host=0.0.0.0
 ```
 If running the development server from the Raspberry Pi, remove the `--debug` option
 
+To run the tests, execute:
+```
+python -m pytest tests/
+```
+
 
 ## Deploying to Production
 These instructions are written for a server that is run from a Raspberry Pi. 
@@ -189,7 +205,7 @@ Install the [nginx](https://nginx.org/) HTTP server:
 sudo apt-get install nginx
 ```
 
-Set up a symbolic link to the ![nginx config](../src/server/nginx/weather-station.config) at `/etc/nginx/sites-enabled/weather-station.config`:
+Set up a symbolic link to the [nginx config](../src/server/nginx/weather-station.config) at `/etc/nginx/sites-enabled/weather-station.config`:
 ```
 cd /etc/nginx/sites-enabled/
 sudo ln -s /home/{username}/Code/weather-station/src/server/nginx/weather-station.config .
@@ -257,11 +273,37 @@ poetry export --without-hashes --format=requirements.txt > requirements.txt
 source .venv/bin/activate
 pip install --prefer-binary -r requirements.txt 
 ```
+## To update software on the server:
+Run the update-server script on the server command line:
+```sh
+./update-server.sh
+```
+This will run a `git pull` and restart the Gunicorn server.
+
+## SQLite Database Migrations
+To update the database structure, create a migrations file in `instance/migrations`. Save each new migrations file with an incrementing prefix, e.g., 001, 002, etc. 
+See the [SQLite documentation](https://www.sqlite.org/lang_altertable.html) for syntax. 
+
+For example, a `00x_migrations.sql` file might look like:
+```sql
+ALTER TABLE weather ADD COLUMN co2 INTEGER;
+```
+Remember to mirror the result of these changes in the `schema.sql` file so that it will continue to reflect the current database structure. 
+
+Run the migrations file on the command line with:
+```sh
+sudo systemctl stop weather-station
+sqlite3 weather.sqlite < migrations/001_add_CO2_col.sql
+sudo systemctl start weather-station
+```
 
 ## Development of Pico scripts
 * The ```rp2``` directory mirrors the scripts that will go onto the Raspberry Pi Pico. 
 
 # Appendix
 * [Kitronik Air Quality Board](https://github.com/KitronikLtd/Kitronik-Pico-Smart-Air-Quality-Board-MicroPython)
-* [BME68X Sensor API](https://github.com/boschsensortec/BME68x_SensorAPI)
-* [Data sheet for BME688](https://www.bosch-sensortec.com/media/boschsensortec/downloads/datasheets/bst-bme688-ds000.pdf)
+    * [BME68X Sensor API](https://github.com/boschsensortec/BME68x_SensorAPI)
+    * [Data sheet for BME688](https://www.bosch-sensortec.com/media/boschsensortec/downloads/datasheets/bst-bme688-ds000.pdf)
+* [Raspberry Pi Pico WH documentation](https://www.raspberrypi.com/documentation/microcontrollers/pico-series.html#picow-technical-specification)
+* [Adafruit SCD40 photacourstic carbon dioxide sensor](https://learn.adafruit.com/adafruit-scd-40-and-scd-41)
+* [Bootstrap icons](https://icons.getbootstrap.com/) were used for the dashboard
