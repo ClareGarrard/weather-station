@@ -1,10 +1,11 @@
 import json
+import sys
 import time
-import machine
-import scd4x
 
+import machine
 import network
 import ntptime
+import scd4x
 import urequests
 from PicoAirQuality import KitronikBME688, KitronikOLED, KitronikRTC, KitronikZIPLEDs
 
@@ -21,7 +22,9 @@ SENSOR_UID = "kitronic"
 LOCATION = int(0b00001010)  # in-use, starboard, front, downstairs
 
 with open('wifi_credentials') as f:
-    WIFI_NAME, WIFI_PASSWORD = f.readlines()[:2]
+    name, password = f.readlines()[:2]
+    WIFI_NAME = name.strip()
+    WIFI_PASSWORD = password.strip()
 
 # Kitronik Board
 bme688 = KitronikBME688()
@@ -65,15 +68,14 @@ def connect_wifi():
     CONNECTING_2 = 2
     CONNECTED = 3
 
-    MAX_ATTEMPTS = 3
+    MAX_ATTEMPTS = 10
     attempts = 0
-    print(wlan.status())
-
-    if wlan.status() == CONNECTED:
-        print("connected")
-        return True
 
     while attempts < MAX_ATTEMPTS:
+        if wlan.status() == CONNECTED:
+            print("connected")
+            return True
+
         print("trying to connect...")
         if wlan.status() not in [CONNECTING_1, CONNECTING_2]:
             wlan.disconnect()
@@ -191,7 +193,7 @@ def send_data(buffered_data):
 
 # ___________________________
 
-if __name__ == "__main__":
+def main():
     connect_wifi()
     ntptime.settime()
     rtc.getDateTime()
@@ -217,3 +219,14 @@ if __name__ == "__main__":
             queue_data(buffered_data, data)
             send_data(buffered_data)
             counter = 0  # reset
+
+    
+if __name__ == "__main__":
+    try:
+        main()
+    except Exception as e:
+        oled.clear()
+        oled.displayText("Error: " + str(e), 1, 1)
+        oled.show()
+
+        sys.print_exception(e)
