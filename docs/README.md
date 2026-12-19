@@ -142,6 +142,11 @@ flask --app server run --debug --host=0.0.0.0
 ```
 If running the development server from the Raspberry Pi, remove the `--debug` option
 
+To run the tests, execute:
+```
+python -m pytest tests/
+```
+
 
 ## Deploying to Production
 These instructions are written for a server that is run from a Raspberry Pi. 

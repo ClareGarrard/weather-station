@@ -28,6 +28,12 @@ pytest = "^8.3.2"
 requires = ["poetry-core"]
 build-backend = "poetry.core.masonry.api"
 
+[tool.pytest.ini_options]
+addopts = [
+    "--import-mode=importlib",
+]
+pythonpath = "src"
+
 [tool.ruff]
 # extend-exclude = []
 line-length = 100
