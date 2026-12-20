@@ -47,9 +47,9 @@ class TestData:
             "co2": None,
         }
 
-    def post_max_data_accepted(self, client):
+    def test_post_max_data_accepted(self, client):
         response = client.post(
-            "/data/data",
+            "/data",
             json={
                 "timestamp": "2012-01-02 12:34:56",
                 "sensor_uid": "abcdef0123456789",
@@ -65,15 +65,15 @@ class TestData:
         assert response.status_code == 200
 
         latest_data = db.retrieve_data()
-        assert latest_data == {
+        assert next(latest_data) == {
             "timestamp": "2012-01-02 12:34:56",
             "sensor_uid": "abcdef0123456789",
             "location": 12,
-            "temperature": 23,
+            "temperature": 23.0,
             "pressure": 102345,
             "humidity": 45,
             "air_quality": 678,
-            "e_co2": 0,
+            "eCO2": 0,
             "co2": 910,
         }
 
