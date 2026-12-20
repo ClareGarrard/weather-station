@@ -94,8 +94,11 @@ def retrieve_data(sensor_uid=None, location=None, limit=1) -> Generator[dict[str
         record = dict(row)
         record["timestamp"] = record["timestamp"].replace("/", "-")
 
+        # remove any values that are None
+        valid_record = { key:value for key, value in record.items() if value is not None }
+
         # return a generator of row dictionaries
-        yield record
+        yield valid_record
 
 
 @click.command("init-db")

@@ -1,4 +1,4 @@
-from src.server import db
+from src.server import db, weather
 
 
 class TestIndex:
@@ -37,14 +37,11 @@ class TestData:
         latest_data = db.retrieve_data()
         assert next(latest_data) == {
             "timestamp": "2012-01-02 12:34:56",
-            "sensor_uid": None,
-            "location": None,
             "temperature": 23.0,
             "pressure": 102345,
             "humidity": 45,
             "air_quality": 678,
             "eCO2": 0,
-            "co2": None,
         }
 
     def test_post_max_data_accepted(self, client):
@@ -76,6 +73,40 @@ class TestData:
             "eCO2": 0,
             "co2": 910,
         }
+
+    def test_retrieve_data_extended_with_vapour(self, client, most_data, timestamp, sensor_uid):
+        db.add_data(most_data)
+        
+        result = next(weather.retrieve_data_extended(None, None))
+        expected = {
+            "timestamp": timestamp,
+            "sensor_uid": sensor_uid,
+            "location": 12,
+            "temperature": 23.0,
+            "pressure": 102345,
+            "humidity": 45,
+            "air_quality": 678,
+            "eCO2": 0,
+            "co2": 910,
+            "dew_point": 10.0,
+            "absolute_humidity": 9.2,
+        }
+
+        assert result == expected
+
+    def test_retrieve_data_extended_no_vapour(self, client, timestamp):
+        db.add_data({
+            "timestamp": timestamp,
+            "temperature": 23,
+        })
+        
+        result = next(weather.retrieve_data_extended(None, None))
+        expected = {
+            "timestamp": timestamp,
+            "temperature": 23,
+        }
+
+        assert result == expected
 
 
 class TestAPIData:
