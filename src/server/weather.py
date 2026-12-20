@@ -101,17 +101,11 @@ def about():
 def post_data():
     data = request.get_json()
     print(data)
-    add_data(
-        data["timestamp"],
-        data.get("sensor_uid"),
-        data.get("location"),
-        data["temperature"],
-        data["pressure"],
-        data["humidity"],
-        data["air_quality"],
-        data["e_co2"],
-        data.get("co2", None),  # default=None
-    )
+
+    if "e_co2" in data:
+        data["eCO2"] = data.pop("e_co2", None)
+
+    add_data(data)
     return "JSON received!"
 
 

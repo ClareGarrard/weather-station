@@ -20,9 +20,10 @@ numpy = "==1.24.2" # this version is the apt-installed version on the Raspberry 
 contourpy = "==1.2.1" # highest version available on piwheels
 
 [tool.poetry.group.dev.dependencies]
-ruff = "^0.5.5"
+freezegun = "^1.5.5"
 mpremote = "^1.23.0"
 pytest = "^8.3.2"
+ruff = "^0.5.5"
 
 [build-system]
 requires = ["poetry-core"]

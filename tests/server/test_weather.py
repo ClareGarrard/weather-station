@@ -4,7 +4,7 @@ from src.server import db
 class TestIndex:
     def test_get_index_ok(self, client, most_data):
         # an initial row of data is required to render the page
-        db.add_data(*most_data.values())
+        db.add_data(most_data)
 
         response = client.get("/")
         assert response.status_code == 200
@@ -13,7 +13,7 @@ class TestIndex:
 class TestLegacy:
     def test_get_legacy_ok(self, client, most_data):
         # an initial row of data is required to render the page
-        db.add_data(*most_data.values())
+        db.add_data(most_data)
 
         response = client.get("/legacy")
         assert response.status_code == 200
@@ -80,22 +80,22 @@ class TestData:
 
 class TestAPIData:
     def test_get_api_data_min_ok(self, client, least_data, least_result):
-        db.add_data(*least_data.values())
+        db.add_data(least_data)
 
         response = client.get("/api/data")
         assert response.status_code == 200
         assert response.json == least_result
 
     def test_get_api_data_max_ok(self, client, most_data, most_result):
-        db.add_data(*most_data.values())
+        db.add_data(most_data)
 
         response = client.get("/api/data")
         assert response.status_code == 200
         assert response.json == most_result
 
     def test_get_api_data_by_sensor_uid(self, client, most_data, known_uid_data, known_uid_result):
-        db.add_data(*most_data.values())
-        db.add_data(*known_uid_data.values())
+        db.add_data(most_data)
+        db.add_data(known_uid_data)
 
         response = client.get("/api/data?sensor_uid=known")
         assert response.status_code == 200
@@ -104,8 +104,8 @@ class TestAPIData:
     def test_get_api_data_by_location(
         self, client, upstairs_data, downstairs_data, downstairs_result
     ):
-        db.add_data(*upstairs_data.values())
-        db.add_data(*downstairs_data.values())
+        db.add_data(upstairs_data)
+        db.add_data(downstairs_data)
 
         response = client.get("/api/data?location=12")
         assert response.status_code == 200

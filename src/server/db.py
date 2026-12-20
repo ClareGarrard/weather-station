@@ -1,8 +1,22 @@
 import sqlite3
+from datetime import datetime
 from typing import Any, Generator
 
 import click
 from flask import current_app, g
+
+# columns in database, used for input validation
+COLUMNS = {
+    "timestamp",
+    "sensor_uid",
+    "location",
+    "temperature",
+    "pressure",
+    "humidity",
+    "air_quality",
+    "eCO2",
+    "co2",
+}
 
 
 def init_db():
@@ -34,13 +48,25 @@ def close_db(e=None):
         db.close()
 
 
-def add_data(timestamp, sensor_uid, location, temperature, pressure, humidity, air_quality, e_co2, co2):
-    """Add data to database."""
+def add_data(data):
+    """
+    Add data to database.
+
+    Confirms column names before writing.
+    """
+    extra_fields = set(data.keys()) - COLUMNS
+    assert (
+        len(extra_fields) == 0
+    ), f"extra fields {', '.join(extra_fields)} not available in database"
+
+    timestamp = data.get("timestamp", datetime.now().strftime("%Y-%m-%d %H:%M:%S"))
+    data_without_timestamp = {key: value for key, value in data.items() if key != "timestamp"}
+
     db = get_db()
     db.execute(
-        "INSERT INTO weather (timestamp, sensor_uid, location, temperature, pressure, humidity, air_quality, eCO2, co2)"
-        " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?);",
-        (timestamp, sensor_uid, location, temperature, pressure, humidity, air_quality, e_co2, co2),
+        f"INSERT INTO weather (timestamp,{', '.join(data_without_timestamp.keys())})"
+        f" VALUES (?{', ?' * len(data_without_timestamp)});",
+        (timestamp, *data_without_timestamp.values()),
     )
     db.commit()
 
