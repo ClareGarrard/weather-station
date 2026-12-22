@@ -13,7 +13,7 @@ UPDATE weather SET pressure_nullable = pressure;
 UPDATE weather SET humidity_nullable = humidity;
 UPDATE weather SET air_quality_nullable = air_quality;
 UPDATE weather SET eCO2_nullable = eCO2;
-W
+
 -- Remove old columns
 ALTER TABLE weather DROP COLUMN temperature;
 ALTER TABLE weather DROP COLUMN pressure;
