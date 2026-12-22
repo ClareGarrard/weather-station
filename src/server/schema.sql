@@ -11,10 +11,10 @@ CREATE TABLE weather (
   -- bit 1: 0=back 1=front
   -- bit 0: 0=downstairs 1=upstairs
   location INTEGER,
-  temperature REAL NOT NULL,
-  pressure INTEGER NOT NULL,
-  humidity INTEGER NOT NULL,
-  air_quality INTEGER NOT NULL,
-  eCO2 INTEGER NOT NULL,
+  temperature REAL,
+  pressure INTEGER,
+  humidity INTEGER,
+  air_quality INTEGER,
+  eCO2 INTEGER,
   co2 INTEGER
 );
