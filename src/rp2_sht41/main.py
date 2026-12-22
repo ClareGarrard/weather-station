@@ -19,7 +19,6 @@ from hardware import (
     read_location,
     read_pressure,
     read_sht4x,
-    read_vsys,
 )
 from machine import deepsleep, unique_id
 
@@ -33,7 +32,6 @@ UPDATE_PERIOD = 60 * 5  # seconds
 
 uid = "".join("{:02x}".format(x) for x in unique_id())  # pico hardware-based unique ID
 
-voltage = read_vsys()
 location = read_location()
 temperature, relative_humidity = read_sht4x()
 pressure = read_pressure()
@@ -48,18 +46,12 @@ wlan = connect_to_wifi(WIFI_NAME, WIFI_PASSWORD)
 
 payload = {
     "timestamp": get_iso_datetime(),
-    "uid": uid,
+    "sensor_uid": uid,
     "location": location,
-    "voltage": voltage,
     "temperature": temperature,
     "humidity": relative_humidity,
     "pressure": pressure,
-    "air_quality": 0,
-    "e_co2": 0,
 }
-# Remove any measurements that are None
-# TODO: re-enable when server is able to handle missing parameters
-# payload = {key: value for key, value in payload.items() if value is not None}
 
 headers = {"Content-Type": "application/json"}
 
