@@ -4,7 +4,6 @@ import pytest
 @pytest.fixture
 def least_result(least_data):
     return least_data | {
-        "pressure": least_data["pressure"] / 100,
         "absolute_humidity": 9.2,
         "dew_point": 10.0,
     }

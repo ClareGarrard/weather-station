@@ -17,16 +17,11 @@ def sensor_uid():
 
 @pytest.fixture
 def least_data(timestamp):
+    # Technically, only the timestamp is required
     return {
         "timestamp": timestamp,
-        "sensor_uid": None,
-        "location": None,
         "temperature": 23,
-        "pressure": 102345,
         "humidity": 45,
-        "air_quality": 678,
-        "eCO2": 0,
-        "co2": None,
     }
 
 

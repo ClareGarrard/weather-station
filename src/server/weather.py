@@ -21,12 +21,16 @@ weather_dict = {
 
 def retrieve_data_extended(sensor_uid, location, limit=1) -> Generator[dict[str, Any], None, None]:
     for data in retrieve_data(sensor_uid=sensor_uid, location=location, limit=limit):
-        relative_humidity = data["humidity"]
-        temperature = data["temperature"]
-        data["absolute_humidity"] = vapour.calc_absolute_humidity(relative_humidity, temperature)
-        data["dew_point"] = vapour.calc_dew_point(relative_humidity, temperature)
-        data["absolute_humidity"] = vapour.round_sig(data["absolute_humidity"], 2)
-        data["dew_point"] = vapour.round_sig(data["dew_point"], 2)
+        try:
+            relative_humidity = data["humidity"]
+            temperature = data["temperature"]
+            data["absolute_humidity"] = vapour.calc_absolute_humidity(relative_humidity, temperature)
+            data["dew_point"] = vapour.calc_dew_point(relative_humidity, temperature)
+            data["absolute_humidity"] = vapour.round_sig(data["absolute_humidity"], 2)
+            data["dew_point"] = vapour.round_sig(data["dew_point"], 2)
+        except KeyError:
+            # Unable to calculate extended data, yield what is available
+            pass
 
         yield data
 
@@ -101,17 +105,11 @@ def about():
 def post_data():
     data = request.get_json()
     print(data)
-    add_data(
-        data["timestamp"],
-        data.get("sensor_uid"),
-        data.get("location"),
-        data["temperature"],
-        data["pressure"],
-        data["humidity"],
-        data["air_quality"],
-        data["e_co2"],
-        data.get("co2", None),  # default=None
-    )
+
+    if 'e_co2' in data:
+        data['eCO2'] = data.pop('e_co2', None)
+
+    add_data(data)
     return "JSON received!"
 
 
@@ -121,7 +119,11 @@ def get_data():
     location = request.args.get("location")
     # Get the JSON data from the SQL database
     results = next(retrieve_data_extended(sensor_uid, location))
-    results["pressure"] /= 100  # convert pressure to millibars
+    try:
+        results["pressure"] /= 100  # convert pressure to millibars
+    except KeyError:
+        # pressure key not found
+        pass 
     return results
 
 
