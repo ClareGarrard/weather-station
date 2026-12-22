@@ -28,7 +28,7 @@ Overview:
 * [Environment setup on Mac/Linux computer](#environment-setup-on-maclinux-computer)
 * [Environment setup on Raspberry Pi](#environment-setup-on-raspberry-pi)
 * [SQLite Database](#sqlite-database)
-* [Sensors](#sensors)
+* [Sensors](#sensor-packages)
 * [Development Server](#development-server)
 * [Deploying to Production](#deploying-to-production)
 
@@ -119,7 +119,12 @@ flask --app server init-db
 ```
 The database will appear in the `instance` directory as `weather.sqlite`
 
-## Sensors
+From this point see [Development Server](#development-server) or [Deploying to Production](#deploying-to-production) as required. 
+
+# Sensor Packages
+
+## Raspberry Pi Pico W + Kitronik Air Quality Board
+
 * Kitronik Air Quality Board 
 * Raspberry Pi Pico WH 
 * Adafruit SCD40 photoacoustic CO2 sensor
@@ -133,7 +138,38 @@ See the [appendix](#appendix) for additional detail on the hardware and sensors.
 * The SERVER_URL in `main.py` uses the default hostname of the Raspberry Pi and matches that of server_name in the the nginx `weather.config`. 
 * Once updated, copy scripts from ```rp2``` onto Raspberry Pi Pico. 
 
-From this point see [Development Server](#development-server) or [Deploying to Production](#deploying-to-production) as required. 
+## Pico + SHT41
+
+### Hardware
+
+- [Pico W](https://thepihut.com/products/raspberry-pi-pico-w)
+- [PiCowbell Proto](https://thepihut.com/products/adafruit-picowbell-proto-for-pico-reset-button-stemma-qt)
+- [Adafruit Sensirion SHT41 Temperature & Humidity Sensor](https://thepihut.com/products/adafruit-sensirion-sht41-temperature-humidity-sensor-stemma-qt-qwiic) - [Datasheet](https://sensirion.com/media/documents/33FD6951/662A593A/HT_DS_Datasheet_SHT4x.pdf)
+- [Adafruit DPS310 Precision Barometric Pressure / Altitude Sensor](https://thepihut.com/products/adafruit-dps310-precision-barometric-pressure-altitude-sensor) - [Datasheet](https://www.infineon.com/dgdl/Infineon-DPS310-DataSheet-v01_02-EN.pdf?fileId=5546d462576f34750157750826c42242)
+
+### Software
+
+Setup the software by installing [jposada202020's MicroPython Driver for the SHT4X Sensors](https://micropython-sht4x.readthedocs.io/) and [jposada202020's MicroPython Driver for the DPS310 sensor](https://github.com/jposada202020/MicroPython_dps310):
+
+```sh
+mpremote mip install github:jposada202020/MicroPython_SHT4X
+mpremote mip install github:jposada202020/MicroPython_DPS310
+```
+
+Change constants at the top of `src/rp2_sht41/main.py` as required:
+
+```
+WIFI_NAME = "Wifi_name"
+WIFI_PASSWORD = "Wifi_password"
+SERVER = "http://localhost:5000"
+UPDATE_PERIOD = 60  # seconds
+```
+
+Copy all the files from `src/rp2_sht41/` onto the root of the Pico:
+
+```sh
+mpremote cp src/rp2_sht41/* :
+```
 
 ## Development Server
 * To run the server go to the ```src``` directory and execute:
