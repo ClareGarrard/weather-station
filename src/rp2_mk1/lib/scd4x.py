@@ -1,8 +1,12 @@
 import time
+
 from micropython import const
+
 
 class SCD4X:
     """
+    Library class for using the SCD4x carbon dioxide sensors.
+
     Based on https://github.com/adafruit/Adafruit_CircuitPython_SCD4X
     Copyright (c) 2021 ladyada for Adafruit Industries
     MIT License
@@ -30,8 +34,10 @@ class SCD4X:
 
     @property
     def co2(self):
-        """Returns the CO2 concentration in PPM (parts per million)
-        .. note::
+        """
+        Returns the CO2 concentration in PPM (parts per million).
+
+        Note:
             Between measurements, the most recent reading will be cached and returned.
         """
         if self.data_ready:
@@ -40,8 +46,10 @@ class SCD4X:
 
     @property
     def temperature(self):
-        """Returns the current temperature in degrees Celsius
-        .. note::
+        """
+        Returns the current temperature in degrees Celsius.
+
+        Note:
             Between measurements, the most recent reading will be cached and returned.
         """
         if self.data_ready:
@@ -50,8 +58,10 @@ class SCD4X:
 
     @property
     def relative_humidity(self):
-        """Returns the current relative humidity in %rH.
-        .. note::
+        """
+        Return the current relative humidity in %rH.
+
+        Note:
             Between measurements, the most recent reading will be cached and returned.
         """
         if self.data_ready:
@@ -59,28 +69,28 @@ class SCD4X:
         return self._relative_humidity
 
     def _read_data(self):
-        """Reads the temp/hum/co2 from the sensor and caches it"""
+        """Read the temp/hum/co2 from the sensor and cache it."""
         self._send_command(self.READ_MEASUREMENT, cmd_delay=0.001)
         self._read_reply(self._buffer, 9)
         self._co2 = (self._buffer[0] << 8) | self._buffer[1]
         temp = (self._buffer[3] << 8) | self._buffer[4]
-        self._temperature = -45 + 175 * (temp / 2 ** 16)
+        self._temperature = -45 + 175 * (temp / 2**16)
         humi = (self._buffer[6] << 8) | self._buffer[7]
-        self._relative_humidity = 100 * (humi / 2 ** 16)
+        self._relative_humidity = 100 * (humi / 2**16)
 
     @property
     def data_ready(self):
-        """Check the sensor to see if new data is available"""
+        """Check the sensor to see if new data is available."""
         self._send_command(self.DATA_READY, cmd_delay=0.001)
         self._read_reply(self._buffer, 3)
         return not ((self._buffer[0] & 0x03 == 0) and (self._buffer[1] == 0))
 
     def stop_periodic_measurement(self):
-        """Stop measurement mode"""
+        """Stop measurement mode."""
         self._send_command(self.STOP_PERIODIC_MEASUREMENT, cmd_delay=0.5)
 
     def start_periodic_measurement(self):
-        """Put sensor into working mode, about 5s per measurement"""
+        """Put sensor into working mode, about 5s per measurement."""
         self._send_command(self.START_PERIODIC_MEASUREMENT, cmd_delay=0.01)
 
     def _send_command(self, cmd, cmd_delay=0.0):
