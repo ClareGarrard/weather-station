@@ -24,14 +24,16 @@ credentials = pico.wifi_credentials()
 wlan = pico.connect_to_wifi(*credentials)
 i2c = hardware.init_i2c()
 
+scd = scd4x.SCD4X(i2c)
+scd.start_periodic_measurement()
+while scd.data_ready is False:
+    time.sleep(1)
+co2 = scd.co2
+
 sensor_uid = pico.hardware_uid()
 location = hardware.read_location()
 temperature, relative_humidity = sht4x.read_temperature_and_humidity(i2c)
 pressure = dps310.read_pressure(i2c)
-
-scd = scd4x.SCD4X(i2c)
-scd.start_periodic_measurement()
-co2 = scd.co2
 
 payload = {
     "sensor_uid": sensor_uid,
