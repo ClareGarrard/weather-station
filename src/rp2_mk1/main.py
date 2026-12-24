@@ -24,8 +24,10 @@ def send_payload(payload):
 
     try:
         # Send data to the server
+        pico.led.on()
         response = urequests.post(url=SERVER + "/data", headers=headers, json=payload)
         response.close()
+        pico.led.off()
         print("Payload successfully sent")
     except OSError as e:
         if e.errno == errno.ECONNABORTED:
@@ -60,6 +62,9 @@ def main():
         temperature, relative_humidity = sht4x.read_temperature_and_humidity(i2c)
         pressure = dps310.read_pressure(dps)
         co2 = scd.co2
+
+        print("Temps:", temperature, scd.temperature, dps.temperature)
+        print("Humid:", relative_humidity, scd.relative_humidity)
 
         payload = {
             "sensor_uid": sensor_uid,
