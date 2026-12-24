@@ -81,8 +81,8 @@ def main():
         time_taken = time.ticks_diff(end_time, start_time)
         time_sleep = max(UPDATE_PERIOD * 1000 - time_taken, 0)
 
-        print("Going to sleep for", time_sleep, "seconds")
-        time.sleep(time_sleep)
+        print("Going to sleep for", time_sleep, "milliseconds")
+        time.sleep_ms(time_sleep)
 
 
 if __name__ == "__main__":
