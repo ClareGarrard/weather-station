@@ -42,8 +42,12 @@ def main():
     wlan = pico.connect_to_wifi(*credentials)
     i2c = hardware.init_i2c()
 
+    dps = dps310.init(i2c)
+
     scd = scd4x.SCD4X(i2c)
     scd.start_low_power_periodic_measurement()
+
+    time.sleep(1)  # give readings a chance to stabilise
 
     while True:
         start_time = time.ticks_ms()
@@ -54,7 +58,7 @@ def main():
         sensor_uid = pico.hardware_uid()
         location = hardware.read_location()
         temperature, relative_humidity = sht4x.read_temperature_and_humidity(i2c)
-        pressure = dps310.read_pressure(i2c)
+        pressure = dps310.read_pressure(dps)
         co2 = scd.co2
 
         payload = {
