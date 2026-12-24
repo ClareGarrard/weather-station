@@ -1,6 +1,11 @@
 """Hardware-related functions for the add-on board."""
 
-from machine import Pin
+from machine import I2C, Pin
+
+
+def init_i2c():
+    """Create and return an i2c connection."""
+    return I2C(0, sda=Pin(4), scl=Pin(5))
 
 
 def read_location():

@@ -1,5 +1,5 @@
 """
-Send temperature, humidity data from a SHT4x sensor to a server.
+Send environmental data from the connected sensors to the server.
 
 The server address and update period are defined as constants
 at the beginning of the script and should be changed as required.
@@ -12,38 +12,40 @@ import errno
 import time
 
 import urequests
-from hardware import (
-    connect_to_wifi,
-    deactivate_wifi,
-    get_iso_datetime,
-    read_location,
-    read_pressure,
-    read_sht4x,
-)
-from machine import deepsleep, unique_id
-from lib import pico
+from lib import dps310, hardware, pico, scd4x, sht4x
+from machine import deepsleep
 
 start_time = time.ticks_ms()
 
-SERVER = "http://localhost:5000"
+SERVER = "http://raspberrypi.local"
 UPDATE_PERIOD = 60  # seconds
 
 credentials = pico.wifi_credentials()
 wlan = pico.connect_to_wifi(*credentials)
+i2c = hardware.init_i2c()
 
-uid = "".join("{:02x}".format(x) for x in unique_id())  # pico hardware-based unique ID
+sensor_uid = pico.hardware_uid()
+location = hardware.read_location()
+temperature, relative_humidity = sht4x.read_temperature_and_humidity(i2c)
+pressure = dps310.read_pressure(i2c)
 
-location = read_location()
-temperature, relative_humidity = read_sht4x()
-pressure = read_pressure()
+scd = scd4x.SCD4X(i2c)
+scd.start_periodic_measurement()
+co2 = scd.co2
 
 payload = {
-    "sensor_uid": uid,
+    "sensor_uid": sensor_uid,
     "location": location,
     "temperature": temperature,
     "humidity": relative_humidity,
     "pressure": pressure,
+    "co2": co2,
 }
+
+print(payload)
+
+#  filter None values from payload
+payload = {key: value for key, value in payload.items() if value is not None}
 
 headers = {"Content-Type": "application/json"}
 
@@ -62,7 +64,7 @@ except Exception as e:
     print("Error sending payload:", e)
     print("could not connect (status = " + str(wlan.status()) + ")")
 
-deactivate_wifi(wlan)
+pico.deactivate_wifi(wlan)
 
 end_time = time.ticks_ms()
 time_taken = time.ticks_diff(end_time, start_time)

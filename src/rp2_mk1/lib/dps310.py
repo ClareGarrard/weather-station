@@ -1,12 +1,9 @@
 """Functions for the DPS310 pressure measurement board."""
 
-from machine import I2C, Pin
 from micropython_dps310 import dps310
 
-i2c = I2C(0, sda=Pin(4), scl=Pin(5))
 
-
-def read_pressure():
+def read_pressure(i2c):
     """Read pressure from the DPS310 sensor."""
     try:
         dps = dps310.DPS310(i2c)

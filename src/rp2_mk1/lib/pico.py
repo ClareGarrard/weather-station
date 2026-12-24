@@ -6,13 +6,18 @@ import time
 from time import gmtime
 
 import network
-from machine import ADC, RTC, Pin
+from machine import ADC, RTC, Pin, unique_id
 
 NTP_DELTA = 2208988800
 NTP_HOST = "pool.ntp.org"
 
 led = Pin("LED", Pin.OUT)
 rtc = RTC()
+
+
+def hardware_uid():
+    """Return the pico hardware-based unique ID."""
+    return "".join("{:02x}".format(x) for x in unique_id())
 
 
 def read_vsys():
@@ -51,13 +56,15 @@ def read_vsys():
         Pin(29, Pin.ALT, pull=Pin.PULL_DOWN, alt=7)
         wlan.active(wlan_active)
 
+
 def wifi_credentials():
     """Read and return wifi credentials from the wifi_credential file."""
-    with open('wifi_credentials') as f:
+    with open("wifi_credentials") as f:
         name, password = f.readlines()[:2]
         name = name.strip()
         password = password.strip()
         return name, password
+
 
 def connect_to_wifi(wifi_name, wifi_password):
     """

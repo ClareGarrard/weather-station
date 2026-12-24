@@ -1,12 +1,9 @@
 """Functions for the SHT4x high-accuracy temperature and humidity boards."""
 
-from machine import I2C, Pin
 from micropython_sht4x import sht4x
 
-i2c = I2C(0, sda=Pin(4), scl=Pin(5))
 
-
-def read_sht4x():
+def read_temperature_and_humidity(i2c):
     """Read temperature and humidity from the SHT4x sensor."""
     try:
         sht = sht4x.SHT4X(i2c)
