@@ -16,6 +16,7 @@ class SCD4X:
     DATA_READY = const(0xE4B8)
     STOP_PERIODIC_MEASUREMENT = const(0x3F86)
     START_PERIODIC_MEASUREMENT = const(0x21B1)
+    START_LOW_POWER_PERIODIC_MEASUREMENT = const(0x21AC)
     READ_MEASUREMENT = const(0xEC05)
 
     def __init__(self, i2c_bus, address=DEFAULT_ADDRESS):
@@ -92,6 +93,10 @@ class SCD4X:
     def start_periodic_measurement(self):
         """Put sensor into working mode, about 5s per measurement."""
         self._send_command(self.START_PERIODIC_MEASUREMENT, cmd_delay=0.01)
+
+    def start_low_power_periodic_measurement(self):
+        """Put sensor into low-power working mode, about 30s per measurement."""
+        self._send_command(self.START_LOW_POWER_PERIODIC_MEASUREMENT, cmd_delay=0.01)
 
     def _send_command(self, cmd, cmd_delay=0.0):
         self._cmd[0] = (cmd >> 8) & 0xFF

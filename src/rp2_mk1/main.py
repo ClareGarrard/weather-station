@@ -43,7 +43,7 @@ def main():
     i2c = hardware.init_i2c()
 
     scd = scd4x.SCD4X(i2c)
-    scd.start_periodic_measurement()
+    scd.start_low_power_periodic_measurement()
 
     while True:
         start_time = time.ticks_ms()
