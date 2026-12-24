@@ -13,43 +13,13 @@ import time
 
 import urequests
 from lib import dps310, hardware, pico, scd4x, sht4x
-from machine import deepsleep
 
-def main():
-    start_time = time.ticks_ms()
+SERVER = "http://raspberrypi.local"
+UPDATE_PERIOD = 60  # seconds
 
-    SERVER = "http://raspberrypi.local"
-    UPDATE_PERIOD = 60  # seconds
 
-    credentials = pico.wifi_credentials()
-    wlan = pico.connect_to_wifi(*credentials)
-    i2c = hardware.init_i2c()
-
-    scd = scd4x.SCD4X(i2c)
-    scd.start_periodic_measurement()
-    while scd.data_ready is False:
-        time.sleep(1)
-    co2 = scd.co2
-
-    sensor_uid = pico.hardware_uid()
-    location = hardware.read_location()
-    temperature, relative_humidity = sht4x.read_temperature_and_humidity(i2c)
-    pressure = dps310.read_pressure(i2c)
-
-    payload = {
-        "sensor_uid": sensor_uid,
-        "location": location,
-        "temperature": temperature,
-        "humidity": relative_humidity,
-        "pressure": pressure,
-        "co2": co2,
-    }
-
-    print(payload)
-
-    #  filter None values from payload
-    payload = {key: value for key, value in payload.items() if value is not None}
-
+def send_payload(payload):
+    """Send payload to server."""
     headers = {"Content-Type": "application/json"}
 
     try:
@@ -65,16 +35,51 @@ def main():
             print("Error sending payload:", e)
     except Exception as e:
         print("Error sending payload:", e)
-        print("could not connect (status = " + str(wlan.status()) + ")")
 
-    pico.deactivate_wifi(wlan)
 
-    end_time = time.ticks_ms()
-    time_taken = time.ticks_diff(end_time, start_time)
-    time_sleep = UPDATE_PERIOD * 1000 - time_taken
+def main():
+    credentials = pico.wifi_credentials()
+    wlan = pico.connect_to_wifi(*credentials)
+    i2c = hardware.init_i2c()
 
-    print("Going to sleep for", time_sleep, "seconds")
-    deepsleep(time_sleep)
+    scd = scd4x.SCD4X(i2c)
+    scd.start_periodic_measurement()
 
-if __name__ == '__main__':
+    while True:
+        start_time = time.ticks_ms()
+
+        while wlan.isconnected() is False:
+            wlan = pico.connect_to_wifi(*credentials)
+
+        sensor_uid = pico.hardware_uid()
+        location = hardware.read_location()
+        temperature, relative_humidity = sht4x.read_temperature_and_humidity(i2c)
+        pressure = dps310.read_pressure(i2c)
+        co2 = scd.co2
+
+        payload = {
+            "sensor_uid": sensor_uid,
+            "location": location,
+            "temperature": temperature,
+            "humidity": relative_humidity,
+            "pressure": pressure,
+            "co2": co2,
+        }
+
+        print(payload)
+
+        #  filter None values from payload
+        payload = {key: value for key, value in payload.items() if value is not None}
+
+        send_payload(payload)
+
+        end_time = time.ticks_ms()
+        time_taken = time.ticks_diff(end_time, start_time)
+        time_sleep = max(UPDATE_PERIOD * 1000 - time_taken, 0)
+
+        print("Going to sleep for", time_sleep, "seconds")
+        time.sleep(time_sleep)
+
+
+if __name__ == "__main__":
     main()
