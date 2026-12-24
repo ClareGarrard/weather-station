@@ -12,16 +12,18 @@ function time_str_to_local_time(time_str) {
 }
 
 function updateData() {
+    var queryString = window.location.search;
+
     if (window.fetch) {
         // Modern browsers: use fetch API
-        fetch("/api/data")
+        fetch("/api/data" + queryString)
             .then(function(response) { return response.json(); })
             .then(function(data) { updateFeatures(data); })
             .catch(console.error);
     } else {
         // Legacy browsers: use XMLHttpRequest
         var xhr = new XMLHttpRequest();
-        xhr.open("GET", "/api/data", true);
+        xhr.open("GET", "/api/data" + queryString, true);
         xhr.onreadystatechange = function () {
             if (xhr.readyState === 4) {
                 if (xhr.status === 200) {
