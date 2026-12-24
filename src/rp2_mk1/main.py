@@ -31,13 +31,6 @@ UPDATE_PERIOD = 60  # seconds
 credentials = pico.wifi_credentials()
 wlan = pico.connect_to_wifi(*credentials)
 
-# TODO: re-enable once time-setting is working again
-# set_rtc_time()
-# ntptime.settime()
-
-# print("retrieved time from NTP server")
-# print("current time:", get_iso_datetime())
-
 uid = "".join("{:02x}".format(x) for x in unique_id())  # pico hardware-based unique ID
 
 location = read_location()
@@ -45,7 +38,6 @@ temperature, relative_humidity = read_sht4x()
 pressure = read_pressure()
 
 payload = {
-    "timestamp": get_iso_datetime(),
     "sensor_uid": uid,
     "location": location,
     "temperature": temperature,
