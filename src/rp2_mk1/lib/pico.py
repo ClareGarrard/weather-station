@@ -51,6 +51,13 @@ def read_vsys():
         Pin(29, Pin.ALT, pull=Pin.PULL_DOWN, alt=7)
         wlan.active(wlan_active)
 
+def wifi_credentials():
+    """Read and return wifi credentials from the wifi_credential file."""
+    with open('wifi_credentials') as f:
+        name, password = f.readlines()[:2]
+        name = name.strip()
+        password = password.strip()
+        return name, password
 
 def connect_to_wifi(wifi_name, wifi_password):
     """

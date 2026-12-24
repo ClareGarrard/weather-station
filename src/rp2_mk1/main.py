@@ -1,7 +1,7 @@
 """
 Send temperature, humidity data from a SHT4x sensor to a server.
 
-The server address, WiFi credentials, and update period are defined as constants
+The server address and update period are defined as constants
 at the beginning of the script and should be changed as required.
 
 After sending the data, the script will enter deep sleep mode for the specified
@@ -21,28 +21,28 @@ from hardware import (
     read_sht4x,
 )
 from machine import deepsleep, unique_id
+from lib import pico
 
 start_time = time.ticks_ms()
 
-# Constants
-WIFI_NAME = "Wifi_name"
-WIFI_PASSWORD = "Wifi_password"
 SERVER = "http://localhost:5000"
 UPDATE_PERIOD = 60  # seconds
 
-uid = "".join("{:02x}".format(x) for x in unique_id())  # pico hardware-based unique ID
+credentials = pico.wifi_credentials()
+wlan = pico.connect_to_wifi(*credentials)
 
-location = read_location()
-temperature, relative_humidity = read_sht4x()
-pressure = read_pressure()
-
-wlan = connect_to_wifi(WIFI_NAME, WIFI_PASSWORD)
 # TODO: re-enable once time-setting is working again
 # set_rtc_time()
 # ntptime.settime()
 
 # print("retrieved time from NTP server")
 # print("current time:", get_iso_datetime())
+
+uid = "".join("{:02x}".format(x) for x in unique_id())  # pico hardware-based unique ID
+
+location = read_location()
+temperature, relative_humidity = read_sht4x()
+pressure = read_pressure()
 
 payload = {
     "timestamp": get_iso_datetime(),
