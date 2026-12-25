@@ -1,7 +1,7 @@
 {% extends 'base_legacy.html' %}
 
 {% block header %}
-  <h1>{% block title %}Current Conditions{% endblock %}</h1>
+  <h1>{{ title | default("Current Conditions", boolean=True) }}</h1>
 {% endblock %}
 
 {% block main %}

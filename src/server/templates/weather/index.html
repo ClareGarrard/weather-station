@@ -2,15 +2,12 @@
 {% set active_page = 'Home' %}
 
 {% block header %}
-  <h1>{% block title %}{% endblock %}</h1>
+  <h1 class="pb-3">{{ title | default("Indoor weather tracking", boolean=True) }}</h1>
 {% endblock %}
 
 {% block content %}
 <main class="px-3">
-  <h1 class="pb-3">  Indoor weather tracking</h1>
   <a href="/visualise" class="btn btn-lg btn-secondary fw-bold border-white bg-white">Visualise</a>
-
-
 
   <div class="container px-4 py-5" id="featured-3">
     <h2 class="pb-2 border-bottom"></h2>

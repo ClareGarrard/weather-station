@@ -9,6 +9,32 @@ from server.graphs import default_graph, easy_linegraph
 
 bp = Blueprint("weather", __name__)
 
+# Location of the sensor as an 8 bit integer.
+# Spiral round and up from the front door:
+# -----------------------------------------------
+# | BITS 7 - 4 |  BIT 3 |    BIT 2 | BITS 1 - 0 |
+# -----------------------------------------------
+# | NOT IN USE | !DEBUG | UPSTAIRS |      ROOMS |
+# -----------------------------------------------
+ROOM_NAMES = {
+    0: "Debug | Entrance Hall",
+    1: "Debug | Kitchen",
+    2: "Debug | Conservatory",
+    3: "Debug | Lounge",
+    4: "Debug | Upper Landing",
+    5: "Debug | Bathroom",
+    6: "Debug | Blue Room",
+    7: "Debug | Bedroom",
+    8: "Entrance Hall",
+    9: "Kitchen",
+    10: "Conservatory",
+    11: "Lounge",
+    12: "Upper Landing",
+    13: "Bathroom",
+    14: "Blue Room",
+    15: "Bedroom",
+}
+
 weather_dict = {
     "humidity": "Humidity %",
     "temperature": "Temperature C",
@@ -48,17 +74,19 @@ def datetime_format(value, format="%Y-%m-%d %H:%M:%S"):
 @bp.route("/")
 def index():
     sensor_uid = request.args.get("sensor_uid")
-    location = request.args.get("location")
+    location = request.args.get("location", type=int)
+    title = ROOM_NAMES.get(location)
     latest_data = next(retrieve_data(sensor_uid=sensor_uid, location=location))
-    return render_template("weather/index.html", latest_data=latest_data)
+    return render_template("weather/index.html", title=title, latest_data=latest_data)
 
 
 @bp.route("/legacy")
 def legacy():
     sensor_uid = request.args.get("sensor_uid")
-    location = request.args.get("location")
+    location = request.args.get("location", type=int)
+    title = ROOM_NAMES.get(location)
     latest_data = next(retrieve_data_extended(sensor_uid, location))
-    return render_template("weather/legacy.html", latest_data=latest_data)
+    return render_template("weather/legacy.html", title=title, latest_data=latest_data)
 
 
 @bp.route("/visualise")

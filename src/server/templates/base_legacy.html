@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     {% block head %}{% endblock %}
 
-    <title>{% block title %}{% endblock %} - Weather</title>
+    <title>{{ title | default("Current Conditions", boolean=True) }} - Weather</title>
 
     <!-- Favicons -->
     <link rel="icon" href="{{ url_for('static', filename='favicon.ico') }}" />

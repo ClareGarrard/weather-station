@@ -4,12 +4,13 @@ CREATE TABLE weather (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   timestamp TIMESTAMP NOT NULL,
   sensor_uid TEXT,
-  -- location of the sensor as an 8 bit integer:
-  -- bits 7-4: reserved for future use
-  -- bit 3: 0=debug 1=in-use
-  -- bit 2: 0=starboard 1=port (right-hand rule)
-  -- bit 1: 0=back 1=front
-  -- bit 0: 0=downstairs 1=upstairs
+  -- Location of the sensor as an 8 bit integer.
+  -- Spiral round and up from the front door:
+  -- -----------------------------------------------
+  -- | BITS 7 - 4 |  BIT 3 |    BIT 2 | BITS 1 - 0 |
+  -- -----------------------------------------------
+  -- | NOT IN USE | !DEBUG | UPSTAIRS |      ROOMS |
+  -- -----------------------------------------------
   location INTEGER,
   temperature REAL,
   pressure INTEGER,

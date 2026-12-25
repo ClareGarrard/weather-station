@@ -13,13 +13,14 @@ SERVER_URL = "http://raspberrypi.local" + "/data"
 SEND_DATA_INTERVAL = 60 # seconds
 
 SENSOR_UID = "kitronic"
-# location of the sensor as an 8 bit integer:
-# bits 7-4: reserved for future use
-# bit 3: 0=debug 1=in-use
-# bit 2: 0=starboard 1=port (right-hand rule)
-# bit 1: 0=back 1=front
-# bit 0: 0=downstairs 1=upstairs
-LOCATION = int(0b00001010)  # in-use, starboard, front, downstairs
+# Location of the sensor as an 8 bit integer.
+# Spiral round and up from the front door:
+# -----------------------------------------------
+# | BITS 7 - 4 |  BIT 3 |    BIT 2 | BITS 1 - 0 |
+# -----------------------------------------------
+# | NOT IN USE | !DEBUG | UPSTAIRS |      ROOMS |
+# -----------------------------------------------
+LOCATION = int(0b00001011)  # not debug, downstairs, room 3
 
 with open('wifi_credentials') as f:
     name, password = f.readlines()[:2]
